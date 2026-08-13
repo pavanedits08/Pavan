@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pavan Kaklotar — Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:        #05070d;
+    --bg-raised: #0b1020;
+    --line:      #1c2437;
+    --text:      #eaf2ff;
+    --text-dim:  #7f92ad;
+    --glow:      #38bdf8;
+    --glow2:     #7dd3fc;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body:    'Inter', sans-serif;
+    --font-mono:    'JetBrains Mono', monospace;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--font-body); line-height:1.5; overflow-x:hidden; }
+  a{ color:inherit; text-decoration:none; }
+  section{ padding:100px 8vw; position:relative; }
+  @media(max-width:700px){ section{ padding:64px 6vw; } }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+
+  .eyebrow{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--glow); display:flex; align-items:center; gap:10px; margin-bottom:18px;
+    text-shadow:0 0 12px rgba(56,189,248,.6);
+  }
+  .eyebrow::before{ content:""; width:22px; height:1px; background:var(--glow); box-shadow:0 0 8px var(--glow); }
+  h1,h2,h3{ font-family:var(--font-display); font-weight:600; }
+
+  .glow-field{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .orb{ position:absolute; border-radius:50%; filter:blur(90px); opacity:.35; animation:drift 22s ease-in-out infinite; }
+  .orb.o1{ width:520px; height:520px; background:var(--glow); top:-120px; left:-100px; }
+  .orb.o2{ width:420px; height:420px; background:var(--glow2); bottom:-100px; right:-80px; animation-delay:-8s; }
+  .orb.o3{ width:340px; height:340px; background:var(--glow); top:40%; left:60%; animation-delay:-14s; opacity:.2; }
+  @keyframes drift{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(40px,-30px) scale(1.12); } }
+
+  header, main, footer{ position:relative; z-index:1; }
+
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:22px 8vw; font-family:var(--font-mono); font-size:13px; letter-spacing:.08em;
+    background:linear-gradient(to bottom, rgba(5,7,13,.85), transparent);
+    backdrop-filter:blur(6px);
+  }
+  header .logo{ font-family:var(--font-display); font-size:20px; font-weight:700; }
+  header .logo span{ color:var(--glow); text-shadow:0 0 10px rgba(56,189,248,.7); }
+  header nav{ display:flex; gap:32px; }
+  header nav a{ color:var(--text-dim); transition:color .2s, text-shadow .2s; }
+  header nav a:hover, header nav a:focus-visible{ color:var(--glow2); text-shadow:0 0 10px rgba(125,211,252,.7); }
+  @media(max-width:700px){ header nav{ display:none; } }
+
+  .hero{
+    min-height:100svh; display:flex; align-items:center; padding-top:120px;
+  }
+  .hero-grid{ display:grid; grid-template-columns:1.2fr .8fr; gap:56px; align-items:center; width:100%; }
+  @media(max-width:850px){ .hero-grid{ grid-template-columns:1fr; } .hero-photo{ order:-1; } }
+
+  .hero h1{ font-size:clamp(40px,7.4vw,92px); line-height:1.02; text-transform:uppercase; letter-spacing:-.01em; }
+  .hero h1 .glow-text{
+    color:var(--glow2);
+    text-shadow:0 0 18px rgba(125,211,252,.55), 0 0 48px rgba(56,189,248,.35);
+    animation:pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ text-shadow:0 0 18px rgba(125,211,252,.55), 0 0 48px rgba(56,189,248,.35); }
+    50%{ text-shadow:0 0 28px rgba(125,211,252,.85), 0 0 70px rgba(56,189,248,.55); }
+  }
+  .hero p.role{ font-family:var(--font-mono); color:var(--text-dim); font-size:clamp(14px,1.6vw,18px); margin-top:22px; max-width:520px; }
+
+  .hero-photo{ position:relative; display:flex; justify-content:center; }
+  .hero-photo .frame{
+    position:relative; width:min(240px,60%); aspect-ratio:4/5;
+    border-radius:18px; overflow:hidden;
+    border:1px solid var(--line);
+    box-shadow:0 0 0 1px rgba(56,189,248,.15), 0 0 60px rgba(56,189,248,.25);
+    animation:float 5s ease-in-out infinite;
+  }
+  @keyframes float{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-14px); } }
+  .hero-photo .frame img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .hero-photo .frame::after{
+    content:""; position:absolute; inset:0; border-radius:18px;
+    box-shadow:inset 0 0 60px rgba(5,7,13,.5);
+    background:linear-gradient(180deg, rgba(56,189,248,.08), transparent 40%);
+    pointer-events:none;
+  }
+  .hero-photo .ring{
+    position:absolute; inset:-14px; border-radius:26px;
+    border:1px solid rgba(56,189,248,.3);
+    animation:pulse-ring 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse-ring{ 0%,100%{ opacity:.4; } 50%{ opacity:.9; } }
+
+  .waveform{ display:flex; align-items:flex-end; gap:4px; height:50px; margin-top:44px; }
+  .waveform span{
+    width:4px; border-radius:2px;
+    background:linear-gradient(to top, var(--glow), var(--glow2));
+    box-shadow:0 0 10px rgba(56,189,248,.6);
+    animation:bar 1.6s ease-in-out infinite;
+  }
+  @keyframes bar{ 0%,100%{ transform:scaleY(.25); } 50%{ transform:scaleY(1); } }
+
+  .scroll-cue{
+    margin-top:36px; font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+    display:flex; align-items:center; gap:10px; letter-spacing:.1em; text-transform:uppercase;
+  }
+  .scroll-cue .dot{ width:8px; height:8px; border-radius:50%; background:var(--glow); box-shadow:0 0 10px var(--glow); animation:blink 1.4s ease-in-out infinite; }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.25;} }
+
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  .about-grid{ display:grid; grid-template-columns:1.1fr 1fr; gap:56px; align-items:start; }
+  @media(max-width:800px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-grid p{ color:var(--text-dim); font-size:17px; max-width:56ch; }
+  .about-grid p + p{ margin-top:16px; }
+
+  .tools{ list-style:none; }
+  .tools li{
+    display:flex; align-items:center; gap:14px;
+    font-family:var(--font-mono); font-size:14px;
+    padding:14px 0; border-bottom:1px solid var(--line);
+    color:var(--text);
+  }
+  .tools li .dotmark{ width:8px; height:8px; border-radius:50%; background:var(--glow); box-shadow:0 0 8px var(--glow); flex-shrink:0; }
+
+  .exp-box{
+    background:var(--bg-raised); border:1px solid var(--line); border-radius:12px;
+    padding:28px; margin-top:20px; transition:border-color .3s, box-shadow .3s;
+  }
+  .exp-box:hover{ border-color:var(--glow); box-shadow:0 0 26px rgba(56,189,248,.18); }
+  .exp-box p{ color:var(--text-dim); font-size:15px; }
+
+  .price-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; margin-top:48px; }
+  .price-card{
+    background:var(--bg-raised); border:1px solid var(--line); border-radius:14px;
+    padding:32px 26px; position:relative; overflow:hidden;
+    transition:transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+  }
+  .price-card:hover{ transform:translateY(-6px); border-color:var(--glow); box-shadow:0 0 34px rgba(56,189,248,.25); }
+  .price-card.featured{ border-color:var(--glow); box-shadow:0 0 30px rgba(56,189,248,.2); }
+  .price-card .tag{
+    font-family:var(--font-mono); font-size:11px; color:var(--glow2); text-transform:uppercase; letter-spacing:.1em;
+  }
+  .price-card h3{ font-size:24px; margin-top:10px; text-transform:uppercase; }
+  .price-card .amount{
+    font-family:var(--font-display); font-size:44px; color:var(--glow2); margin-top:14px;
+    text-shadow:0 0 16px rgba(125,211,252,.5);
+  }
+  .price-card .amount span{ font-size:14px; font-family:var(--font-mono); color:var(--text-dim); }
+  .price-card ul{ list-style:none; margin-top:22px; }
+  .price-card ul li{
+    font-size:13.5px; color:var(--text-dim); padding:8px 0; border-top:1px solid var(--line);
+    display:flex; gap:8px;
+  }
+  .price-card ul li::before{ content:"✓"; color:var(--glow); flex-shrink:0; }
+  .price-card ul li:first-child{ border-top:none; }
+
+  .contact h2{ font-size:clamp(36px,6.4vw,78px); text-transform:uppercase; max-width:900px; }
+  .contact .links{ display:flex; gap:32px; margin-top:40px; flex-wrap:wrap; }
+  .contact .links a{
+    font-family:var(--font-mono); font-size:14px;
+    border-bottom:1px solid var(--line); padding-bottom:4px;
+    transition:border-color .2s, color .2s, text-shadow .2s;
+    display:flex; align-items:center; gap:10px;
+  }
+  .contact .links a:hover, .contact .links a:focus-visible{
+    color:var(--glow2); border-color:var(--glow2); text-shadow:0 0 10px rgba(125,211,252,.6);
+  }
+  .contact .links svg{
+    width:18px; height:18px; flex-shrink:0;
+    stroke:currentColor;
+    filter:drop-shadow(0 0 4px rgba(56,189,248,.5));
+  }
+
+  footer{
+    padding:26px 8vw; display:flex; justify-content:space-between;
+    font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+    border-top:1px solid var(--line); flex-wrap:wrap; gap:8px;
+  }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--glow); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+<div class="glow-field" aria-hidden="true">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+</div>
+
+<!-- ============================================================
+     NAV — EDIT: labels/links if you add more sections
+     ============================================================ -->
+<header>
+  <div class="logo">P.<span>KAKLOTAR</span></div>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============================================================
+     HERO — EDIT: name, tagline
+     ============================================================ -->
+<section class="hero" id="top">
+  <div class="hero-grid" style="grid-template-columns:1fr;">
+    <div>
+      <h1>PAVAN<br>KAKLOTAR<br><span class="glow-text">EDITS.</span></h1>
+      <p class="role">Cinematic edits, smooth transitions, and beat-synced storytelling — turning raw footage into content that keeps people watching.</p>
+      <div class="waveform" id="waveform" aria-hidden="true"></div>
+      <div class="scroll-cue"><span class="dot"></span> Scroll to explore</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ABOUT
+     ============================================================ -->
+<section id="about" class="reveal">
+  <div class="eyebrow">About</div>
+  <div class="about-grid">
+    <div>
+      <p>I'm a passionate video editor focused on creating cinematic, high-quality edits with smooth transitions, impactful storytelling, and attention to detail. I enjoy transforming raw footage into engaging visual experiences that capture emotions and keep viewers connected.</p>
+      <p>I aim to deliver polished, visually striking work while continuously improving my skills and exploring new editing techniques.</p>
+
+      <div class="exp-box">
+        <h3 style="font-size:19px; text-transform:uppercase;">Experience</h3>
+        <p style="margin-top:10px;">Although I'm at the beginning of my professional editing journey, I've gained hands-on experience creating and editing content for my own YouTube and Instagram accounts. Through these personal projects, I've built skills in video editing, motion graphics, transitions, color grading, and storytelling. I'd love the opportunity to let my portfolio and sample edits speak for the quality of my work.</p>
+      </div>
+    </div>
+
+    <div id="skills">
+      <h3 style="font-size:19px; text-transform:uppercase; margin-bottom:14px;">Software</h3>
+      <ul class="tools">
+        <li><span class="dotmark"></span> Alight Motion</li>
+        <li><span class="dotmark"></span> CapCut PC</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PRICING — EDIT: change prices/features anytime
+     ============================================================ -->
+<section id="pricing" class="reveal">
+  <div class="eyebrow">Packages</div>
+
+  <div class="price-grid">
+
+    <div class="price-card">
+      <div class="tag">Personal Edits</div>
+      <h3>Starter</h3>
+      <ul>
+        <li>YouTube Shorts / Instagram Reels</li>
+        <li>Personal videos</li>
+        <li>Basic captions</li>
+        <li>Smooth transitions</li>
+        <li>SFX &amp; music sync</li>
+        <li>1 Free Revision</li>
+      </ul>
+    </div>
+
+    <div class="price-card featured">
+      <div class="tag">Creator &amp; Business</div>
+      <h3>Growth</h3>
+      <ul>
+        <li>Content creator videos</li>
+        <li>Brand &amp; product reels</li>
+        <li>Promotional edits</li>
+        <li>Motion text</li>
+        <li>Smooth transitions</li>
+        <li>SFX &amp; BGM</li>
+        <li>Color correction</li>
+        <li>2 Free Revisions</li>
+      </ul>
+    </div>
+
+    <div class="price-card">
+      <div class="tag">Cinematic Edits</div>
+      <h3>Premium</h3>
+      <ul>
+        <li>Cinematic storytelling</li>
+        <li>Premium transitions</li>
+        <li>Advanced motion graphics</li>
+        <li>Cinematic color grading</li>
+        <li>Sound design &amp; SFX</li>
+        <li>Beat sync editing</li>
+        <li>High-quality export (up to 4K)</li>
+        <li>2–3 Free Revisions</li>
+      </ul>
+    </div>
+
+    <div class="price-card">
+      <div class="tag">AI Combo</div>
+      <h3>AI Powered Edit</h3>
+      <ul>
+        <li>AI Script</li>
+        <li>AI Voice</li>
+        <li>AI Videos</li>
+        <li>Premium Edit</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT — EDIT: your email / WhatsApp / Instagram
+     ============================================================ -->
+<section id="contact" class="contact reveal">
+  <div class="eyebrow">Contact</div>
+  <h2>Got footage that<br>needs a cut?</h2>
+  <div class="links">
+    <a href="mailto:pavanedition2007@gmail.com">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 6 12 13 2 6"></path></svg>
+      pavanedition2007@gmail.com
+    </a>
+    <a href="https://instagram.com/pavan_811x" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg>
+      @pavan_811x
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>© 2026 Pavan Kaklotar</span>
+  <span>Edited on Alight Motion &amp; CapCut.</span>
+</footer>
+
+<script>
+  const waveform = document.getElementById('waveform');
+  const barCount = 40;
+  for(let i=0;i<barCount;i++){
+    const bar = document.createElement('span');
+    const h = 12 + Math.random()*40;
+    bar.style.height = h + 'px';
+    bar.style.animationDelay = (Math.random()*1.6).toFixed(2) + 's';
+    bar.style.animationDuration = (1.1 + Math.random()*1).toFixed(2) + 's';
+    waveform.appendChild(bar);
+  }
+
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold:0.15 });
+  revealEls.forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
